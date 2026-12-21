@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Himanshu Varia</title>
+<meta name="claude:search" content="Personal 3D portfolio website of Himanshu Varia, a data engineer in San Diego. A dark page with an animated 3D character that follows the cursor and sits down at a desk as you scroll, then a career timeline, project carousel, pushable tech stack balls, writing, certifications and contact.">
+<meta name="description" content="Himanshu Varia is a data engineer in San Diego who builds cloud data pipelines for healthcare and semiconductors.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css"></head>
+<body>
+<a class="skip" href="#career">Skip to career</a>
+<header><a class="brand" href="#top">Himanshu Varia</a><nav aria-label="Main"><a href="#about">About</a><a href="#career">Career</a><a href="#work">Work</a><a href="#writing">Writing</a><a href="#contact">Contact</a></nav></header>
+<main>
+<div class="story">
+  <div class="pin"><div class="rim"></div><canvas id="me3d" role="img" aria-label="3D character of Himanshu with swept-back black hair, stubble and a red plaid shirt, who looks toward your cursor and works at a desk as you scroll"></canvas></div>
+  <section class="panel hero" id="top">
+    <h1><small>Hello, I’m</small>Himanshu Varia</h1>
+    <p class="role"><small>A data</small>Engineer</p>
+  </section>
+  <section class="panel" id="about"><div class="side">
+    <h2>About me</h2>
+    <p class="big">I design and scale cloud data pipelines, mostly where the data is regulated and mistakes are expensive.</p>
+    <p>I’ve worked on hospital records, insurance claims and semiconductor wafers. The job is the same each time: get data in, make it trustworthy, and put it in front of the people who need it. I’m based in San Diego.</p>
+  </div></section>
+  <section class="panel" id="what"><div class="side">
+    <h2>What I do</h2>
+    <article><h3>Pipelines</h3><p>Batch and streaming systems that take in millions of records a day, from ingestion through modeling.</p><p class="tags">PySpark, Airflow, Kafka, Flink, dbt</p></article>
+    <article><h3>Cloud migration</h3><p>Moving multi-terabyte legacy workloads to AWS under HIPAA, without taking the business offline.</p><p class="tags">AWS Glue, Redshift, Snowflake, Databricks, Fivetran</p></article>
+    <article><h3>Quality and compliance</h3><p>Lineage, tests, alerts and audit trails, so a wrong number is caught before anyone reports it.</p><p class="tags">Great Expectations, Monte Carlo, CloudWatch</p></article>
+  </div></section>
+</div>
+
+<section id="career"><h2>My career and experience</h2><ol id="jobs"></ol>
+  <p class="edu" id="edu"><b>B.S. Computer Science</b> California State University, Sacramento, August 2019 to December 2023</p></section>
+
+<section id="work">
+  <div class="bar"><h2>My work</h2><div class="nav"><button id="prev" aria-label="Previous project">←</button><output id="where"></output><button id="next" aria-label="Next project">→</button></div></div>
+  <div id="track" tabindex="0" aria-label="Projects">
+    <article id="wildfire"><figure><canvas id="fire" role="img" aria-label="Illustration: satellite view of forested hills with a smoke plume and a box marking the fire front"></canvas></figure>
+      <div><h3>Wildfire prediction</h3><p>An app that pulls NASA satellite images for any coordinates and date, classifies wildfire with an SVM, locates it with YOLO, and forecasts its spread with an LSTM.</p><p class="fig"><b>85.98%</b> forecast accuracy</p><p class="tags">200+ images per dataset. Python, TensorFlow, NumPy, AWS. January to December 2023.</p></div></article>
+    <article id="airfoil"><figure><canvas id="foil" role="img" aria-label="Illustration: air flowing around a wing section"></canvas></figure>
+      <div><h3>Airfoil noise prediction</h3><p>A machine learning pipeline on NASA’s Airfoil Self-Noise dataset: cleaning, feature engineering, linear regression, and a saved model ready to deploy.</p><label class="ctl" for="aoa">Wing angle <input id="aoa" type="range" min="-4" max="14" step="0.5" value="6"><output id="aoaOut" for="aoa">6°</output></label><p class="tags">Scored with MSE, MAE and R-squared.</p></div></article>
+    <article id="buffer"><figure><canvas id="ring" role="img" aria-label="Illustration: a ring of eight memory slots filled by a producer and emptied by a consumer"></canvas></figure>
+      <div><h3>Producer and consumer</h3><p>Two C programs sharing one bounded buffer in Linux shared memory. One fills it, one drains it, and they stay in step.</p><div class="ctl"><button id="put">Produce</button><button id="take">Consume</button><output id="ringOut"></output></div><p class="tags">C, Linux, synchronization primitives.</p></div></article>
+  </div>
+  <p class="note">Pictures are illustrations drawn live in your browser, not project output.</p>
+</section>
+
+<section id="stack"><h2>My tech stack</h2><canvas id="balls" role="img" aria-label="Floating balls, each showing the logo and name of a tool from the list below"></canvas><dl id="skills"></dl></section>
+
+<section id="writing"><h2>Writing</h2>
+  <a class="lead" href="https://www.linkedin.com/posts/himanshukumar-varia_dataengineering-dataarchitecture-gta6-activity-7531242783974604800-QhUn">
+    <svg viewBox="0 0 640 330" role="img" aria-label="Four systems, gameplay events, crash reports, purchases and player accounts, feeding one query" id="fed"></svg>
+    <div><h3>One question, four systems</h3><p>What a blockbuster game launch shows about federated queries: the answer spans four systems, and it’s needed before the weekend ends.</p><span class="more">Read the post</span></div></a>
+  <div class="posts">
+    <a href="https://www.linkedin.com/posts/himanshukumar-varia_sre-incidentresponse-observability-activity-7538324566356434944-e1jm"><h3>When the evidence is still grounded</h3><p>A router change disrupted US flights. They came back in hours, but reconstructing what happened took far longer.</p><span class="more">Read the post</span></a>
+    <a href="https://www.linkedin.com/pulse/why-traditional-data-systems-failing-our-firefighters-varia-h3kgc"><h3>Why traditional data systems are failing our firefighters</h3><p>The case for modernizing the systems behind fire management. October 2024.</p><span class="more">Read the article</span></a></div>
+</section>
+
+<section id="credentials"><h2>Certifications</h2><ul id="pro"></ul><h3 class="sub">Courses and badges</h3><ul id="certs"></ul>
+  <blockquote><p>“He’s a pleasure to work with, showcasing a readiness to assist others.”</p><footer>Monte Klinkenborg, on Himanshu’s internship. <a href="https://www.linkedin.com/in/himanshukumar-varia">More on LinkedIn</a></footer></blockquote>
+</section>
+</main>
+<footer id="contact">
+  <div><h2>Let’s talk data</h2><p>That was the 3D version. This one is the real me.</p><a class="btn" href="https://www.linkedin.com/in/himanshukumar-varia">Message me on LinkedIn</a>
+    <p class="base">Himanshu Varia, San Diego. <a href="#top">Back to top</a></p></div>
+  <div class="photo"><div class="frame"><canvas id="face" aria-hidden="true"></canvas><img id="shot" alt="Himanshu Varia smiling, in sunglasses and a mint green kurta, against a dark studio background"></div>
+    <div class="modes" role="group" aria-label="Portrait view"><button id="m-photo" aria-pressed="true">Photo</button><button id="m-live" aria-pressed="false">Live</button><button id="m-scan" aria-pressed="false">Scan</button><button id="m-depth" aria-pressed="false">Depth</button></div><p id="count"></p></div>
+</footer>
+<script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
+<script src="portrait.js"></script><script src="logos.js"></script><script src="main.js"></script><script src="scene3d.js"></script>
+</body></html>
