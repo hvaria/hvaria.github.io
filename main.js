@@ -37,6 +37,17 @@ $('certs').innerHTML=certs.map(([n,o,d,u])=>`<li><b>${n}</b>${u?`<a href="${u.re
  $('prev').onclick=()=>go(at()-1);$('next').onclick=()=>go(at()+1);t.addEventListener('scroll',mark,{passive:true});
  t.addEventListener('keydown',e=>{if(e.target===t&&/^Arrow(Left|Right)$/.test(e.key)){e.preventDefault();go(at()+(e.key==='ArrowLeft'?-1:1))}});mark()}
 
+/* Phone tilt, shared by the character and the balls. x and y run from -1 to 1.
+   It recentres slowly, so any comfortable way of holding the phone works. iPhones ask permission first. */
+const TILT=window.TILT={x:0,y:0,on:false};
+if(!still&&matchMedia('(pointer:coarse)').matches){const D=window.DeviceOrientationEvent,b=$('tilt'),say=m=>$('hint').textContent=m;let g0=null,b0=0;
+ const c1=v=>Math.max(-1,Math.min(1,v)),read=e=>{if(e.gamma===null||e.beta===null)return;
+  const a=screen.orientation?.angle??window.orientation??0,[g,v]=a===90?[e.beta,-e.gamma]:a===270||a===-90?[-e.beta,e.gamma]:[e.gamma,e.beta];
+  if(g0===null||Math.abs(g-g0)>90||Math.abs(v-b0)>90){g0=g;b0=v}g0+=(g-g0)*.006;b0+=(v-b0)*.006;TILT.x=c1((g-g0)/24);TILT.y=c1((v-b0)/24);
+  if(!TILT.on){TILT.on=true;b.hidden=true;say('Tap me, drag me, or tilt your phone')}},listen=()=>{removeEventListener('deviceorientation',read);addEventListener('deviceorientation',read)};
+ listen();
+ if(D?.requestPermission){b.hidden=false;b.onclick=async()=>{let ok=false;try{ok=await D.requestPermission()==='granted'}catch{}b.hidden=true;if(ok)listen();else say('Tilt is off. Tap me or drag me instead')}}}
+
 /* Soft light that trails the cursor. */
 if(matchMedia('(pointer:fine)').matches&&!still){const c=document.createElement('div');c.className='cursor';c.setAttribute('aria-hidden','true');document.body.append(c);let x=-99,y=-99,a=x,b=y,run=0;const f=()=>{a+=(x-a)*.18;b+=(y-b)*.18;c.style.transform=`translate(${a}px,${b}px)`;run=Math.hypot(x-a,y-b)>.3?requestAnimationFrame(f):0};
  addEventListener('pointermove',e=>{x=e.clientX;y=e.clientY;c.classList.toggle('on',!!e.target.closest?.('a,button,input'));if(!run)run=requestAnimationFrame(f)})}
@@ -51,88 +62,6 @@ function loop(el,draw){let on=false,raf=0;const tick=t=>{raf=0;draw(t/1000);if(o
  const seen=new IntersectionObserver(e=>{on=e.at(-1).isIntersecting;if(on)kick()});seen.observe(el);
  const sized=new ResizeObserver(kick);sized.observe(el);return kick}
 function fit(c,cap=2){const d=Math.min(devicePixelRatio||1,cap),w=Math.round(c.clientWidth*d),h=Math.round(c.clientHeight*d);if(c.width!==w||c.height!==h){c.width=w;c.height=h}return d}
-
-/* ---------- Living portrait ---------- */
-const load=s=>new Promise((ok,no)=>{const i=new Image;i.onload=()=>ok(i);i.onerror=no;i.src=s});
-$('shot').src=window.PORTRAIT;
-async function portrait(){
- const cv=$('face'),gl=cv.getContext('webgl',{antialias:false,alpha:false});
- if(!gl)throw Error('no webgl');
- const [im,mk]=await Promise.all([load(PORTRAIT),load(MASK)]);
- const k=innerWidth<760?.72:1,W=Math.round(im.width*k),H=Math.round(im.height*k);
- const px=i=>{const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d',{willReadFrequently:true});x.imageSmoothingQuality='high';x.drawImage(i,0,0,W,H);return x.getImageData(0,0,W,H).data};
- const col=px(im),ms=px(mk);
- // Depth: a blurred cutout gives a rounded body; the face adds its own curve; brightness adds fine relief.
- let a=new Float32Array(W*H),b=new Float32Array(W*H);for(let i=0;i<a.length;i++)a[i]=ms[i*4]/255;
- const blur=(s,d,n,m,st,sm,r)=>{for(let j=0;j<m;j++){let q=0;const at=i=>s[j*sm+Math.max(0,Math.min(n-1,i))*st];for(let i=-r;i<=r;i++)q+=at(i);for(let i=0;i<n;i++){d[j*sm+i*st]=q/(2*r+1);q+=at(i+r+1)-at(i-r)}}};
- const R=Math.round(W*.06);for(let n=0;n<3;n++){blur(a,b,W,H,1,W,R);blur(b,a,H,W,W,1,R)}
- const out=[];
- for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x,m=ms[i*4]/255,u=x/W,v=y/H,rnd=Math.random();
-  if(m>.08&&m<.86)continue; // skip the blended rim around hair and shoulders
-  if(m<.45&&rnd>.3)continue;
-  const l=(col[i*4]*.3+col[i*4+1]*.59+col[i*4+2]*.11)/255;
-  const ex=(u-.44)/.19,ey=(v-.32)/.2,f=Math.max(0,1-ex*ex-ey*ey);
-  const z=m<.45?-.42-rnd*.5:Math.sqrt(a[i])*.24-.2+Math.sqrt(f)*.17+l*.035;
-  out.push(u,v,z,m<.45?0:1,col[i*4]/255,col[i*4+1]/255,col[i*4+2]/255,Math.random())}
- const N=out.length/8;const note=p=>$('count').textContent=p?'Choose Live, Scan or Depth to see this photo in 3D.':`The same photo as ${N.toLocaleString('en-US')} live points. Move across it to turn it.`;note(true);
- const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(o));return o};
- const P=gl.createProgram();
- gl.attachShader(P,sh(gl.VERTEX_SHADER,`
- attribute vec4 p;attribute vec4 c;uniform vec2 rot,off,scl;uniform float t,ps,H;uniform vec4 md;varying vec3 k;
- void main(){
-  float r=c.a,person=p.w;vec2 uv=p.xy;
-  vec2 e=(uv-vec2(.44,.32))/vec2(.24,.26);float face=exp(-dot(e,e)*.8);
-  float edge=min(min(uv.x*7.,(1.-uv.x)*7.),min(uv.y*5.,(.98-uv.y)*5.));
-  float loose=(1.-smoothstep(0.,1.,edge))*(1.-md.y*.75);
-  float row=step(mod(floor(uv.y*H+.5),4.),.5);
-  float dens=person>.5?mix(.12+face*1.3,1.,md.y):mix(.35,.9,md.y);
-  dens=mix(dens,0.,md.z);dens=mix(dens,.75,md.w*person);
-  bool keep=r<dens||(person>.5&&row>.5);
-  if(fract(r*37.7)<loose*loose*.93)keep=false;
-  if(person<.5&&md.z+md.w>.5)keep=false;
-  float z=p.z*mix(1.,.35,md.y);
-  vec3 q=vec3(uv.x-.5,(.5-uv.y)*1.1875,z);
-  float drift=loose*(1.-md.y)*.1+(person<.5?.03:0.);
-  q+=drift*vec3(sin(t*.5+r*40.),cos(t*.4+r*71.),sin(t*.3+r*23.));
-  q.y+=.004*sin(t*1.3)*smoothstep(.4,.9,uv.y);
-  float a=rot.x,b=rot.y;
-  q=vec3(q.x*cos(a)+q.z*sin(a),q.y,-q.x*sin(a)+q.z*cos(a));
-  q=vec3(q.x,q.y*cos(b)-q.z*sin(b),q.y*sin(b)+q.z*cos(b));
-  float s=1./(1.-q.z*.42);
-  gl_Position=vec4(off+q.xy*s*scl,-q.z*.5,1.);
-  gl_PointSize=max(1.,ps*s*(person>.5?mix(.95,1.75,max(md.y,face*(1.-md.z)*(1.-md.w))):1.1));
-  if(!keep)gl_Position=vec4(3.,3.,3.,1.);
-  vec3 base=person>.5?c.rgb*(.82+.18*max(face,md.y)):c.rgb*mix(.3,.55,md.y);
-  float l=dot(c.rgb,vec3(.3,.59,.11));
-  base=mix(base,mix(vec3(.45,.12,.12),vec3(1.,.93,.86),l),md.z);
-  float d=clamp((p.z+.2)/.44,0.,1.);
-  vec3 dp=d<.55?mix(vec3(.18,.30,.40),vec3(.72,.18,.17),d/.55):mix(vec3(.72,.18,.17),vec3(1.,.92,.84),(d-.55)/.45);
-  k=mix(base,dp,md.w);
- }`));
- gl.attachShader(P,sh(gl.FRAGMENT_SHADER,`precision mediump float;varying vec3 k;void main(){gl_FragColor=vec4(k,1.);}`));
- gl.linkProgram(P);if(!gl.getProgramParameter(P,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(P));gl.useProgram(P);
- gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(out),gl.STATIC_DRAW);
- [['p',0],['c',16]].forEach(([n,o])=>{const l=gl.getAttribLocation(P,n);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,4,gl.FLOAT,false,32,o)});
- const U=n=>gl.getUniformLocation(P,n),u={};['rot','off','scl','t','ps','H','md'].forEach(n=>u[n]=U(n));
- gl.enable(gl.DEPTH_TEST);gl.clearColor(10/255,14/255,23/255,1);gl.uniform1f(u.H,H);
- let want=[0,1,0,0],now=[0,1,0,0],aim=[0,0],rot=[0,0],last=-9;
- const kick=loop(cv,t=>{
-  if(want[1]&&now[1]>.99)return; // the real photo covers the points
-  const d=fit(cv),w=cv.clientWidth,h=cv.clientHeight,ease=still?1:.08;
-  now=now.map((v,i)=>v+(want[i]-v)*ease);
-  const idle=!still&&t-last>2.5,to=idle?[Math.sin(t*.55)*.24,Math.sin(t*.4)*.05]:aim;
-  rot=rot.map((v,i)=>v+(to[i]-v)*(still?1:.06));
-  const s=Math.min(h/1.1875,w)*.96; // scaled so the whole portrait always fits
-  gl.viewport(0,0,cv.width,cv.height);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
-  gl.uniform2f(u.rot,rot[0],rot[1]);gl.uniform2f(u.off,0,0);
-  gl.uniform2f(u.scl,2*s/w,2*s/h);gl.uniform1f(u.t,still?0:t);gl.uniform1f(u.ps,Math.max(1,s/W*d));gl.uniform4fv(u.md,now);
-  gl.drawArrays(gl.POINTS,0,N)});
- const hero=cv.parentElement;
- hero.addEventListener('pointermove',e=>{const r=cv.getBoundingClientRect();aim=[((e.clientX-r.left)/r.width-.5)*.95,((e.clientY-r.top)/r.height-.5)*.4];last=performance.now()/1000;if(still)kick()});
- const names=['live','photo','scan','depth'];
- names.forEach((n,i)=>$('m-'+n).addEventListener('click',()=>{want=names.map((_,j)=>+(i===j));$('shot').classList.toggle('off',i!==1);note(i===1);names.forEach((o,j)=>$('m-'+o).setAttribute('aria-pressed',i===j));kick()}));
-}
-portrait().catch(e=>{console.warn('Portrait fallback:',e.message);$('face').remove();document.querySelector('.modes').remove();$('count').textContent=''});
 
 /* ---------- Wildfire: a drawn satellite scene ---------- */
 {const c=$('fire'),x=c.getContext('2d');

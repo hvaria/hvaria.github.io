@@ -83,7 +83,7 @@ function build(){
  // Hair: a second skin that dives under the scalp at the hairline
  const line=d=>d.z>0?-.02+.555*sm(.04,.42,d.z)-.03*g2(d,0,.6,.3,.4):-.02-.5*sm(0,-.75,d.z);
  const hair=d=>{const m=sm(-.02,.07,d.y-line(d)),top=sm(.35,.85,d.y);return face(d).addScaledVector(d,-.06+(.09+.1*top+.01*Math.sin(d.x*40+d.z*17)*top)*m)};
- add(head,warp(new T.SphereGeometry(1,220,170),hair),new T.MeshLambertMaterial({color:'#0f0c0b'}));
+ add(head,warp(new T.SphereGeometry(1,220,170),hair),new T.MeshLambertMaterial({map:tex(1024,1024,(x,w,h)=>{x.fillStyle='#1d1714';x.fillRect(0,0,w,h);x.lineWidth=1.6;for(let i=0;i<15000;i++){const a=rnd()*w,c=rnd()*h,l=8+rnd()*12;x.strokeStyle=['#0d0a09','#2c231e','#3d322b'][i%3];x.beginPath();x.moveTo(a,c);x.lineTo(a+(rnd()-.5)*7,c+l);x.stroke()}})}));
  {const t=[];for(let i=0;i<520;i++){const a=rnd()*6.283,q=Math.sqrt(rnd())*.86,dir=new T.Vector3(Math.sin(a)*q,0,Math.cos(a)*q);dir.y=Math.sqrt(1-q*q);if(dir.y<line(dir)+.03||dir.y<.42)continue;
   const p=hair(dir).addScaledVector(dir,-.05),fr=sm(-.2,.7,dir.z),L=(.2+.13*fr)*(.7+rnd()*.6)*mixn(.6,1,sm(.42,.75,dir.y)),up=dir.clone().multiplyScalar(.7).add(new T.Vector3(.18+(rnd()-.5)*.7,.75,.42*fr-.22+(rnd()-.5)*.5)).normalize();
   const e=up.clone().add(new T.Vector3(.5+(rnd()-.5)*.5,-.35,-.15)).normalize();const A=p.clone().addScaledVector(up,L*.55),B=A.clone().addScaledVector(e,L*.5);
@@ -136,25 +136,33 @@ async function avatar(){
  const light=(c,i,x,y,z)=>{const l=new T.DirectionalLight(c,i);l.position.set(x,y,z);scene.add(l)};
  light('#fff0dc',2.1,-3.5,3.5,6);light('#5eead4',2.4,4.5,3,-7);light('#5eead4',1.9,-5,2,-7);light('#ffd9b8',.55,5,1,5);scene.add(new T.HemisphereLight('#dfeaf5','#2a1a18',.35));
  const secs=['top','about','what'].map(i=>document.getElementById(i)),rim=document.querySelector('.rim');
- let mx=0,my=0,last=-99,yaw=0,pit=0,prog=0,first=true;const m4=new T.Matrix4(),q=new T.Quaternion(),e=new T.Euler(),one=new T.Vector3(),pt=new T.Vector3();
+ let spin=0,sv=0,drag=null,moved=0,hop=-9,mx=0,my=0,last=-99,yaw=0,pit=0,prog=0,first=true;const m4=new T.Matrix4(),q=new T.Quaternion(),e=new T.Euler(),one=new T.Vector3(),pt=new T.Vector3();
  const goal=()=>{const H=innerHeight,tops=secs.map(s=>s.getBoundingClientRect().top),a=cl(1-tops[1]/H),w=cl(1-tops[2]/H);return a+w};
  const kick=onScreen(cv,t=>{
   const [w,h]=size(r,cam,cv),small=innerWidth<=900;prog=first||still?goal():prog+(goal()-prog)*.12;first=false;
   const a=sm(0,1,cl(prog)),k=sm(0,1,cl(prog-1)),D=mixn(mixn(9.4,8.6,a),small?22:21.5,k),ly=mixn(mixn(-.5,-.42,a),-2.35,k);
   cam.position.set(0,ly+mixn(.12,3.6,k),D);cam.lookAt(0,ly,0);
   const vis=2*D*Math.tan(14*Math.PI/180)*cam.aspect;root.position.x=small?-.5*k:-vis*mixn(.24*a,.27,k);
-  b.all.rotation.y=mixn(.42*a,.86,k);b.desk.position.y=-9*(1-k);b.desk.visible=k>.02;b.glow.intensity=k*(2.1+(still?0:.35*Math.sin(t*9)+.2*Math.sin(t*23)));
-  const idle=t-last>3||still,tx=idle?Math.sin(t*.5)*.35:mx,ty=idle?Math.sin(t*.37)*.15:my,s=still?1:.09;
+  if(drag===null&&!still){const home=Math.round(spin/6.2832)*6.2832;sv=(sv+(home-spin)*.012)*.93;spin+=sv}
+  const hp=cl((t-hop)/.7),up=hp<1&&!still?Math.sin(hp*Math.PI):0;b.all.position.y=up*.32;
+  b.all.rotation.y=mixn(.42*a,.86,k)+spin;b.desk.position.y=-9*(1-k);b.desk.visible=k>.02;b.glow.intensity=k*(2.1+(still?0:.35*Math.sin(t*9)+.2*Math.sin(t*23)));
+  const idle=t-last>3||still,tl=window.TILT||{x:0,y:0},tx=idle?Math.sin(t*.5)*.35*(1-Math.abs(tl.x))+tl.x:mx,ty=idle?Math.sin(t*.37)*.15+tl.y*.8:my,s=still?1:.09;
   yaw+=(mixn(tx*.62-.3*a,Math.sin(t*.6)*.05,k)-yaw)*s;pit+=(mixn(ty*.34,.2+Math.sin(t*.8)*.03,k)-pit)*s;
   b.neck.rotation.set(pit,yaw,-yaw*.12);b.eyes.forEach(o=>o.rotation.set(cl(pit*.8,-.3,.3),cl(yaw*.75,-.4,.4),0));
   const br=still?0:Math.sin(t*1.5)*.012;b.neck.position.y=-.85+br;
-  const bt=(t+.4)%4.3,bl=still?0:Math.max(0,1-Math.abs(bt-.1)/.1);b.lids.forEach(o=>o.rotation.x=mixn(-.3,.36,bl));
+  const bt=(t+.4)%4.3,bl=still?0:Math.max(0,1-Math.abs(bt-.1)/.1);b.lids.forEach((o,i)=>o.rotation.x=mixn(-.3,.36,i===1?Math.max(bl,up>.25?1:0):bl)); // a tap gets a hop and a wink
   b.hands.forEach((o,i)=>{o.rotation.x=still?0:k*.13*Math.sin(t*11+i*2.1);o.position.y=-3.13+(still?0:k*.02*Math.sin(t*13+i*1.7))});
   if(b.desk.visible)for(let i=0;i<b.jit.length;i++){const[j,o,z]=b.jit[i],u=((still?0:t*.09)+i/b.jit.length)%1;b.path.getPointAt(u,pt);const f=1-u;pt.x+=Math.cos(j)*o*f;pt.y+=Math.sin(j)*o*f;e.set(t*.7+j,t*.5+z*6,0);q.setFromEuler(e);one.setScalar((.6+z*.8)*sm(0,.08,u)*sm(1,.93,u));b.cubes.setMatrixAt(i,m4.compose(pt,q,one))}
   b.cubes.instanceMatrix.needsUpdate=true;
   rim.style.opacity=1-.75*k;rim.style.transform=`translate(-50%,-50%) translateX(${small?0:-w*mixn(.24*a,.27,k)}px)`;
   r.render(scene,cam)});
  addEventListener('pointermove',v=>{if(v.pointerType==='touch')return;mx=v.clientX/innerWidth*2-1;my=v.clientY/innerHeight*2-1;last=performance.now()/1000});
+ // Fingers: he watches your touch anywhere on the page. Drag him sideways to spin him, tap him for a wink.
+ ['touchstart','touchmove'].forEach(n=>addEventListener(n,v=>{const f=v.touches[0];if(!f||drag!==null)return;mx=f.clientX/innerWidth*2-1;my=f.clientY/innerHeight*2-1;last=performance.now()/1000},{passive:true}));
+ cv.addEventListener('pointerdown',v=>{drag=v.clientX;moved=0;sv=0;cv.setPointerCapture?.(v.pointerId)});
+ cv.addEventListener('pointermove',v=>{if(drag===null)return;const d=v.clientX-drag;drag=v.clientX;moved+=Math.abs(d);sv=d/Math.min(innerWidth,700)*4.2;spin+=sv;if(still)kick()});
+ ['pointerup','pointercancel'].forEach(n=>cv.addEventListener(n,()=>{drag=null}));
+ cv.addEventListener('click',()=>{if(moved<8){hop=performance.now()/1000;document.getElementById('hint')?.classList.add('done')}});
  if(still)addEventListener('scroll',kick,{passive:true});cv.classList.add('ready')}
 
 /* ---------- Tech stack: balls you can push ---------- */
@@ -170,14 +178,18 @@ async function balls(){
  const mouse=new T.Vector3(99,99,0),dl=new T.Vector3();let prev=0;
  const camZ=a=>a>1.2?26:Math.min(46,30/Math.max(.6,a));
  const step=(dt,asp)=>{const ax=asp>1.2?.7:2.6,ay=asp>1.2?2.8:.8;
-  bs.forEach(o=>{o.v.x-=o.p.x*ax*dt;o.v.y-=o.p.y*ay*dt;o.p.z*=.86;o.v.z*=.8;o.v.multiplyScalar(Math.exp(-1.5*dt));dl.copy(o.p).sub(mouse);dl.z*=.4;const n=dl.length();if(n<o.rad+1.9)o.v.addScaledVector(dl.normalize(),(o.rad+1.9-n)*26*dt);o.p.addScaledVector(o.v,dt)});
+  const g=window.TILT||{x:0,y:0};
+  bs.forEach(o=>{o.v.x+=(g.x*22-o.p.x*ax)*dt;o.v.y-=(g.y*14+o.p.y*ay)*dt;o.p.z*=.86;o.v.z*=.8;o.v.multiplyScalar(Math.exp(-1.5*dt));dl.copy(o.p).sub(mouse);dl.z*=.4;const n=dl.length();if(n<o.rad+1.9)o.v.addScaledVector(dl.normalize(),(o.rad+1.9-n)*26*dt);o.p.addScaledVector(o.v,dt)});
   for(let n=0;n<3;n++)for(let i=0;i<bs.length;i++)for(let j=i+1;j<bs.length;j++){const a=bs[i],b=bs[j];dl.copy(b.p).sub(a.p);const n=dl.length()||.01,o=a.rad+b.rad+.03-n;if(o>0){dl.divideScalar(n);a.p.addScaledVector(dl,-o/2);b.p.addScaledVector(dl,o/2);const rv=(b.v.x-a.v.x)*dl.x+(b.v.y-a.v.y)*dl.y+(b.v.z-a.v.z)*dl.z;if(rv<0){a.v.addScaledVector(dl,rv*.6);b.v.addScaledVector(dl,-rv*.6)}}}
   const hy=camZ(asp)*Math.tan(15*Math.PI/180)*.94,hx=hy*asp;bs.forEach(o=>{o.p.x=cl(o.p.x,-hx+o.rad,hx-o.rad);o.p.y=cl(o.p.y,-hy+o.rad,hy-o.rad)})};
  for(let i=0;i<260;i++)step(1/60,cv.clientWidth/cv.clientHeight);
  onScreen(cv,t=>{size(r,cam,cv);cam.position.z=camZ(cam.aspect);const dt=Math.min(.033,t-prev||.016);prev=t;if(!still)step(dt,cam.aspect);
   bs.forEach(o=>{o.m.position.copy(o.p);const f=cam.position.z;o.m.rotation.set(Math.atan(o.p.y/f)+cl(-o.v.y*.09,-.7,.7)+(still?0:.1*Math.sin(t*.7+o.z)),Math.atan(-o.p.x/f)+cl(o.v.x*.09,-.7,.7)+(still?0:.14*Math.sin(t*.5+o.z*2)),0)});r.render(scene,cam)});
- cv.addEventListener('pointermove',e=>{const b=cv.getBoundingClientRect(),H=2*cam.position.z*Math.tan(15*Math.PI/180);mouse.set(((e.clientX-b.left)/b.width-.5)*H*cam.aspect,(.5-(e.clientY-b.top)/b.height)*H,1)});
- cv.addEventListener('pointerleave',()=>mouse.set(99,99,0))}
+ const at=e=>{const b=cv.getBoundingClientRect(),H=2*cam.position.z*Math.tan(15*Math.PI/180);mouse.set(((e.clientX-b.left)/b.width-.5)*H*cam.aspect,(.5-(e.clientY-b.top)/b.height)*H,1)},away=()=>mouse.set(99,99,0);
+ cv.addEventListener('pointermove',at);['touchstart','touchmove'].forEach(n=>cv.addEventListener(n,e=>at(e.touches[0]),{passive:true}));['touchend','touchcancel'].forEach(n=>cv.addEventListener(n,away));
+ // Tap or click: the balls burst away from that spot
+ cv.addEventListener('click',e=>{if(still)return;at(e);bs.forEach(o=>{dl.copy(o.p).sub(mouse);dl.z=0;const n=dl.length()||1;o.v.addScaledVector(dl,34/n/(1+n*.22))});if(e.pointerType!=='mouse')away()});
+ cv.addEventListener('pointerleave',away)}
 
 if(T){T.ColorManagement.legacyMode=false; // correct colour handling for this three.js version
  avatar().catch(e=>{console.warn('3D character unavailable:',e.message);document.body.classList.add('no3d')});

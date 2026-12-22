@@ -16,6 +16,7 @@
   <section class="panel hero" id="top">
     <h1><small>Hello, I’m</small>Himanshu Varia</h1>
     <p class="role"><small>A data</small>Engineer</p>
+    <div class="touch"><p id="hint">Tap me or drag me</p><button id="tilt" type="button" hidden>Turn on tilt</button></div>
   </section>
   <section class="panel" id="about"><div class="side">
     <h2>About me</h2>
@@ -46,7 +47,7 @@
   <p class="note">Pictures are illustrations drawn live in your browser, not project output.</p>
 </section>
 
-<section id="stack"><h2>My tech stack</h2><canvas id="balls" role="img" aria-label="Floating balls, each showing the logo and name of a tool from the list below"></canvas><dl id="skills"></dl></section>
+<section id="stack"><h2>My tech stack</h2><p class="nudge">Tap or drag the balls</p><canvas id="balls" role="img" aria-label="Floating balls, each showing the logo and name of a tool from the list below"></canvas><dl id="skills"></dl></section>
 
 <section id="writing"><h2>Writing</h2>
   <a class="lead" href="https://www.linkedin.com/posts/himanshukumar-varia_dataengineering-dataarchitecture-gta6-activity-7531242783974604800-QhUn">
@@ -62,11 +63,9 @@
 </section>
 </main>
 <footer id="contact">
-  <div><h2>Let’s talk data</h2><p>That was the 3D version. This one is the real me.</p><a class="btn" href="https://www.linkedin.com/in/himanshukumar-varia">Message me on LinkedIn</a>
+  <div><h2>Let’s talk data</h2><p>Have a pipeline to build, move or fix? Send me a message.</p><a class="btn" href="https://www.linkedin.com/in/himanshukumar-varia">Message me on LinkedIn</a>
     <p class="base">Himanshu Varia, San Diego. <a href="#top">Back to top</a></p></div>
-  <div class="photo"><div class="frame"><canvas id="face" aria-hidden="true"></canvas><img id="shot" alt="Himanshu Varia smiling, in sunglasses and a mint green kurta, against a dark studio background"></div>
-    <div class="modes" role="group" aria-label="Portrait view"><button id="m-photo" aria-pressed="true">Photo</button><button id="m-live" aria-pressed="false">Live</button><button id="m-scan" aria-pressed="false">Scan</button><button id="m-depth" aria-pressed="false">Depth</button></div><p id="count"></p></div>
 </footer>
 <script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
-<script src="portrait.js"></script><script src="logos.js"></script><script src="main.js"></script><script src="scene3d.js"></script>
+<script src="logos.js"></script><script src="main.js"></script><script src="scene3d.js"></script>
 </body></html>
