@@ -37,9 +37,12 @@ header a{text-decoration:none;padding:10px 0}.brand{font-weight:600;white-space:
 #jobs{position:relative;display:grid;gap:clamp(44px,6vw,80px)}
 #jobs::before{content:"";position:absolute;left:50%;top:0;width:3px;height:100%;margin-left:-1.5px;background:linear-gradient(#5eead400,var(--teal));transform-origin:top;transform:scaleY(var(--p,1))}
 #jobs::after{content:"";position:absolute;left:50%;top:calc(var(--p,1)*100%);width:14px;height:14px;margin:-7px;border-radius:50%;background:#d6fff7;box-shadow:0 0 8px 3px #67e8f9,0 0 30px 10px #14b8a6}
-#jobs li{display:grid;grid-template-columns:1fr 1fr;gap:12px 112px}
-#jobs li>div:first-child{text-align:right}#jobs h3{font-size:clamp(24px,2.6vw,34px)}
+#jobs>li{display:grid;grid-template-columns:1fr 1fr;gap:12px 112px}
+#jobs>li>div:first-child{text-align:right}#jobs h3{font-size:clamp(24px,2.6vw,34px)}
 .co{color:var(--teal);font-size:19px;margin-top:4px}.when{color:var(--dim)}.fig{margin-bottom:8px}
+.did{display:grid;gap:10px;max-width:58ch}.did li{position:relative;padding-left:20px}.did li::before{content:"";position:absolute;left:2px;top:.62em;width:6px;height:6px;border-radius:50%;background:var(--teal)}
+details .did{margin-top:4px}summary{display:inline-flex;align-items:center;min-height:44px;cursor:pointer;color:var(--teal);font-weight:600;list-style:none;text-decoration:underline;text-underline-offset:5px}summary::-webkit-details-marker{display:none}summary:hover{color:var(--ink)}
+details[open] .a,details:not([open]) .z{display:none}.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#skills>div:first-child{grid-column:1/-1}#pro small{display:block;margin-top:4px;font-size:15px;font-weight:400;color:var(--dim)}.btn.alt{background:#22344b;color:var(--ink)}.btn.alt:hover{background:#31496a}
 .edu{margin-top:clamp(56px,7vw,96px);text-align:center;color:var(--dim)}.edu b{color:var(--ink);display:block;font-size:22px;font-weight:600}
 
 button,.btn{font:inherit;font-weight:600;min-height:44px;padding:0 18px;border:0;border-radius:999px;cursor:pointer;background:#22344b;color:var(--ink);display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
@@ -70,7 +73,7 @@ button:hover{background:#31496a}.btn{background:var(--teal);color:#06211d;paddin
 blockquote{margin-top:clamp(56px,8vw,104px)}blockquote p{font-size:clamp(28px,4vw,50px);line-height:1.12;font-weight:500;letter-spacing:-.025em;max-width:26ch}blockquote footer{margin-top:18px;color:var(--dim)}
 
 footer#contact{text-align:center;padding-block:clamp(72px,12vw,150px) 48px}
-#contact p{margin:18px auto 28px;font-size:19px;max-width:38ch}#contact .base{margin:72px auto 0;font-size:15px;color:var(--dim)}
+#contact p{margin:18px auto 28px;font-size:19px;max-width:38ch}#contact .btn{margin:6px}#contact .base{margin:72px auto 0;font-size:15px;color:var(--dim)}
 .cursor{position:fixed;left:-18px;top:-18px;width:36px;height:36px;border-radius:50%;z-index:40;pointer-events:none;background:#5eead433;border:1.5px solid #5eead4aa}.cursor.on{background:#5eead466}
 
 @media(min-width:901px){#about{align-items:flex-start;padding-top:28svh}}
@@ -92,10 +95,11 @@ canvas{-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webki
   .pin{height:50svh;z-index:2;background:var(--bg)}.rim{width:46svh}
   .hero{margin-top:0;min-height:auto;flex-direction:column;align-items:flex-start;gap:14px;padding-block:20px 60px}.hero h1{width:auto}.role{margin:0}
   .side{width:100%}.panel{align-items:flex-start;padding-block:48px}#about{min-height:80svh}#what{min-height:0;padding-bottom:90px}
+  body:not(.no3d) :is(#about,#what){scroll-margin-top:calc(50svh - 100px)}
   .no3d .hero{padding-top:100px}
   #track article,.lead,.posts,#certs{grid-template-columns:minmax(0,1fr)}
   #skills,#pro{grid-template-columns:repeat(2,minmax(0,1fr))}#track article{align-content:start}
-  #jobs::before,#jobs::after{left:6px}#jobs li{grid-template-columns:minmax(0,1fr);padding-left:36px}#jobs li>div:first-child{text-align:left}
+  #jobs::before,#jobs::after{left:6px}#jobs>li{grid-template-columns:minmax(0,1fr);padding-left:36px}#jobs>li>div:first-child{text-align:left}
 }
 @media(max-width:600px){nav a:nth-child(1),nav a:nth-child(4){display:none}nav{gap:14px;font-size:15px}#skills,#pro{grid-template-columns:minmax(0,1fr)}#pro li{min-height:0;padding:16px 18px;font-size:18px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}#fed .flow{animation:none}#me3d{transition:none}}

@@ -2,17 +2,47 @@
 const $=id=>document.getElementById(id), still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 /* ---------- Content you will want to edit ---------- */
-window.STACK=['Python','SQL','PySpark','dbt','Airflow','Kafka','Flink','Beam','Dagster','Snowflake','Databricks','AWS Glue','Redshift','S3','Fivetran','Airbyte','Great Expectations','Monte Carlo','PostgreSQL','MongoDB','Tableau','Power BI','Docker','Kubernetes','Terraform','TensorFlow'];
-const jobs=[ // role, company, when, big figure, what it measures, summary
- ['Data and AI','Zetaris','Now','','','Working on data federation: answering questions across streams, files, databases and business apps where the data already lives, with governance intact.'],
- ['Data Engineer','Keck Medicine of USC, Los Angeles','Previously, from Dec 2024','5M+','records ingested daily','Built pipelines from Epic, Cerner and Allscripts with lineage tracking. Set up monitoring in Airflow and Great Expectations, and automated CMS and HCAI compliance reporting so it stays ready for audit.'],
- ['Data Engineer','Honest Health, Denver','Feb to Dec 2024','99.5%','uptime, up from 92%','Moved 20+ legacy pipelines, about 5 TB of protected health data a month, to AWS Glue and Redshift with Fivetran and dbt. Rebuilt the ETL for 10M+ monthly claims with zero downtime, and led incident response.'],
- ['Undergraduate Data Intern','Intel Corporation, Folsom','Aug 2022 to Dec 2023','20+ TB','of wafer data weekly','Built PySpark pipelines for wafer yield and supply chain analytics, tuned cluster cost and performance, and delivered dashboards to 500+ users. Also built a yield comparison tool that supported sales.']];
-const skills=[['Languages','Python, SQL, Bash, Java, C'],['Transformation','dbt, PySpark, pandas, NumPy'],['Streaming and pipelines','Airflow, Flink, Beam, Kafka, Dagster'],['Cloud and platforms','AWS Glue, S3, Redshift, EC2, CloudWatch, Snowflake, Databricks'],['Ingestion','Fivetran, Airbyte'],['Data quality','Great Expectations, Monte Carlo'],['Databases','PostgreSQL, Oracle, MySQL, MongoDB'],['Reporting','Tableau, Power BI'],['Infrastructure','Docker, Kubernetes, Terraform, Git'],['Healthcare systems','Epic, Cerner, Allscripts'],['Machine learning','TensorFlow, PyTorch, YOLO, LSTM, SVM']];
-const pro=[['Databricks Certified Data Engineer Associate','Databricks'],['AWS Solutions Architect','AWS'],['AWS Cloud Practitioner','AWS'],['Azure Data Engineer Associate','Azure'],['Confluent Apache Kafka Developer (CCDAK)','Kafka'],['Tableau Certified Consultant','Tableau']]; // name, logo
+window.STACK=['Python','SQL','PySpark','dbt','Airflow','Kafka','Flink','Beam','Dagster','Snowflake','Databricks','AWS Glue','Redshift','S3','Fivetran','Airbyte','Great Expectations','Monte Carlo','PostgreSQL','MongoDB','Tableau','Power BI','Docker','Kubernetes','Terraform','TensorFlow','LangChain','OpenAI','Azure'];
+const jobs=[ // role, company, when, big figure, what it measures, points (the first three show, the rest open on request)
+ ['Solutions Engineer','Zetaris, remote','Jul 2026 to now','About 18','live product demos in the first six months',[
+  'Lead presales end to end for data lakehouse and AI-ready data platform deals: technical discovery, solution design, proof of value deployments and technical win strategy.',
+  'Design and present architectures that unify structured, unstructured and streaming sources across a customer’s existing systems without moving the data.',
+  'Translate complex architectures, EHR integrations and cloud pipelines into business value for C-level executives, data engineers and IT decision-makers.',
+  'Connect platform capabilities in each demo to the audience’s business priorities and technical requirements.',
+  'Build RFP/RFI responses, solution blueprints and demo environments that are reused across deals to move the sales pipeline faster.',
+  'Lead technical onboarding and enablement for two partner organizations, guiding setup in each partner’s own environment as their technical point of contact.',
+  'Support partner-led sales through partner portals and accounts, adding technical expertise to joint integration engagements.',
+  'Serve as the trusted technical contact for enterprise customers in healthcare, financial services and manufacturing, drawing on hands-on Snowflake, Databricks and Spark experience.',
+  'Bring customer feedback to Product and Engineering to help shape roadmap priorities.']],
+ ['Data Engineer','2DOT2INC','Dec 2024 to Jun 2026','5M+','HL7/FHIR records a day',[
+  'Integrated Epic, Cerner Millennium and Allscripts into a Snowflake cloud platform.',
+  'Built an internal AI assistant (LLM, RAG, LangChain, pgvector) that shows engineers system dependencies, data owners and downstream impact during incidents.',
+  'Automated the compliance audit trail for CMS and HCAI regulatory requirements, reducing manual reporting work.',
+  'Set data security policies for row-level access, PHI masking and access classification in support of HIPAA audit readiness.',
+  'Added automated data quality checks and service-level monitoring to keep clinical reporting accurate.']],
+ ['Data Engineer','CloudData Technology LLC','Mar to Dec 2024','99.5%','system uptime, up from 92%',[
+  'Moved 20 legacy pipelines, about 5 TB of PHI a month, to AWS Glue and Redshift with no data loss during cutover.',
+  'Rebuilt the EDI 837 claims integration, which handles 10M records a month, with blue/green deployment and backward-compatible versioning.',
+  'Helped raise uptime through better monitoring and failure handling.',
+  'Introduced CI/CD with automated tests and rollback, cutting releases from several days to same day.']],
+ ['Undergraduate Technical Intern','Intel Corporation','Aug 2022 to Dec 2023','20+ TB','of manufacturing and supply chain data a week',[
+  'Built a wafer yield comparison tool that sales teams used to show enterprise clients the advantages of Intel testers.',
+  'Ran workshops and wrote technical guides for foundry engineers and sales teams.',
+  'Analyzed the data and presented findings to stakeholders ranging from executives to engineering teams.',
+  'Delivered reporting dashboards to 500+ users with Docker and Kubernetes on Intel Cloud Foundry.']]];
+const skills=[
+ ['Presales and solution consulting','Technical discovery, Solution design, Live demos, Proof of concept (POC), Proof of value (POV), RFP/RFI responses, Solution blueprints, Technical win strategy, Partner enablement, Partner sales support, Partner portals, Executive presentations, Technical workshops'],
+ ['Cloud and data platforms','Snowflake, Databricks, AWS Glue, S3, Redshift, EC2, CloudWatch, Azure Data Lake (ADLS), Azure Synapse, Data virtualization, Data lakehouse'],
+ ['Integration and streaming','Kafka, Airflow, Fivetran, Airbyte, Flink, Beam, Dagster, REST APIs, HL7/FHIR, EDI 837, ETL/ELT'],
+ ['AI and machine learning','LLMs, Retrieval-augmented generation (RAG), LangChain, OpenAI, Vector search, TensorFlow, PyTorch, YOLO, LSTM, SVM'],
+ ['Security and governance','HIPAA, Row-level security, Data masking, Data governance, Data lineage'],
+ ['Languages','Python, SQL, Bash, Java, C'],['Transformation','dbt, PySpark, pandas, NumPy'],['Data quality','Great Expectations, Monte Carlo'],['Databases','PostgreSQL, Oracle, MySQL, MongoDB'],['Reporting','Tableau, Power BI'],['Infrastructure','Docker, Kubernetes, Terraform, Git'],['Healthcare systems','Epic, Cerner Millennium, Allscripts']];
+const pro=[['AWS Solutions Architect, Associate','AWS',2024],['Databricks Certified Data Engineer Associate','Databricks',2024],['Microsoft Azure Data Engineer Associate','Azure',2024],['Confluent Certified Developer for Apache Kafka (CCDAK)','Kafka',2024],['AWS Cloud Practitioner','AWS',2023],['Tableau Certified Consultant','Tableau',2023]]; // name, logo, year
 /* Logos live in logos.js, stored by name. Anything without one just shows its name. */
+for(const n of ['Azure Data Lake (ADLS)','Azure Synapse'])if(window.LOGOS)LOGOS[n]=LOGOS.Azure;
 const logo=(n,k)=>window.LOGOS?.[n]?`<span class="${k}"><img src="${LOGOS[n]}" alt=""></span>`:'';
 const certs=[
+ ['Prompt Engineering for Developers','','2024'],
  ['AI Enterprise Workflow: Creation and Deployment of ML Models','IBM','January 2024','https://learn.ibm.com/mod/certificate/view.php?id=204470&action=get'],
  ['Generative AI: Introduction and Applications','IBM','January 2024','https://www.coursera.org/account/accomplishments/records/F6ZGYR3XP495'],
  ['Introduction to Large Language Models','Google Cloud','December 2023','https://www.coursera.org/account/accomplishments/records/WPTAUMHDZDQH'],
@@ -23,14 +53,15 @@ const certs=[
  ['Python','HackerRank','March 2022','https://www.hackerrank.com/certificates/cef5db64067f'],
  ['React','HackerRank','March 2022','https://www.hackerrank.com/certificates/c51f98252b61']];
 
-$('jobs').innerHTML=jobs.map(([r,c,w,n,l,t])=>`<li><div>${logo(Object.keys(window.LOGOS||{}).find(k=>c.startsWith(k)),'plate')}<h3>${r}</h3><p class="co">${c}</p><p class="when">${w}</p></div><div>${n?`<p class="fig"><b>${n}</b> ${l}</p>`:''}<p>${t}</p></div></li>`).join('');
+const li=a=>a.map(x=>`<li>${x}</li>`).join('');
+$('jobs').innerHTML=jobs.map(([r,c,w,n,l,t])=>`<li><div>${logo(Object.keys(window.LOGOS||{}).find(k=>c.startsWith(k)),'plate')}<h3>${r}</h3><p class="co">${c}</p><p class="when">${w}</p></div><div>${n?`<p class="fig"><b>${n}</b> ${l}</p>`:''}<ul class="did">${li(t.slice(0,3))}</ul>${t.length>3?`<details><summary><span class="a">Show ${t.length-3} more</span><span class="z">Show less</span><span class="vh"> about ${c}</span></summary><ul class="did">${li(t.slice(3))}</ul></details>`:''}</div></li>`).join('');
 $('edu').insertAdjacentHTML('afterbegin',logo('Sacramento State','plate'));
 $('skills').innerHTML=skills.map(([a,b])=>`<div><dt>${a}</dt><dd>${b.split(', ').map(n=>`<span class="chip">${logo(n,'tile')}${n}</span>`).join('')}</dd></div>`).join('');
-$('pro').innerHTML=pro.map(([p,k])=>`<li>${logo(k,'tile')}${p}</li>`).join('');
+$('pro').innerHTML=pro.map(([p,k,y])=>`<li>${logo(k,'tile')}<span>${p}<small>${y}</small></span></li>`).join('');
 $('certs').innerHTML=certs.map(([n,o,d,u])=>`<li><b>${n}</b>${u?`<a href="${u.replace(/&/g,'&amp;')}" aria-label="View credential: ${n}">View</a>`:'<span></span>'}<span>${o}</span><span>${d}</span></li>`).join('');
 
 /* Career line grows as you scroll past it. */
-{const L=$('jobs'),grow=()=>{const b=L.getBoundingClientRect();L.style.setProperty('--p',still?1:Math.max(.04,Math.min(1,(innerHeight*.6-b.top)/b.height)))};addEventListener('scroll',grow,{passive:true});addEventListener('resize',grow);grow()}
+{const L=$('jobs'),grow=()=>{const b=L.getBoundingClientRect();L.style.setProperty('--p',still?1:Math.max(.04,Math.min(1,(innerHeight*.6-b.top)/b.height)))};addEventListener('scroll',grow,{passive:true});addEventListener('resize',grow);L.addEventListener('toggle',grow,true);grow()}
 
 /* Work carousel: swipe, buttons or arrow keys. */
 {const t=$('track'),s=[...t.children],at=()=>Math.round(t.scrollLeft/t.clientWidth),go=i=>t.scrollTo({left:(i+s.length)%s.length*t.clientWidth,behavior:still?'auto':'smooth'}),mark=()=>$('where').textContent=`${at()+1} of ${s.length}`;
